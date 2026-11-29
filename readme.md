@@ -69,7 +69,7 @@ SIZEOF arr			; returns total bytes occupied by arr (LENGTHOF arr * TYPE arr)
 PTR					; overrides operand size (e.g., mov BYTE PTR [esi], 5 or movzx eax, WORD PTR [esi])
 ```
 
-## Code Jumping & Procedures
+## Code Jumping 
 
 ```asm
 jmp label 			; unconditional jump to label
@@ -88,37 +88,9 @@ repz instruction	; same as repe => repeat until ECX = 0 OR ZF = 0
 repne instruction	; repeat while ECX > 0 and ZF = 0
 repnz instruction	; same as repne => repeat until ECX = 0 OR ZF = 1
 
-; procedures & calling conventions
-call proc			; calls proc by:
-					; a. Pushing offset of the next instruction (return address) onto the stack
-					; b. Copying the address of the procedure into EIP
-ret					; exits current proc and returns to caller by popping top of stack into EIP
-ret n				; pops return address into EIP, then adds n bytes to ESP (cleans up caller-pushed args; STDCALL)
-PROC USES reg1 reg2	; automatically pushes listed registers at proc entry and pops them before RET
-LOCAL var:TYPE		; allocates local stack variables inside a PROC (accessed via negative EBP offsets, e.g., [ebp-4])
-PROTO / INVOKE		; declares procedure signature and passes arguments cleanly (e.g., invoke myProc, arg1, arg2)
+
 ```
 
-## Stack Operations
-
-```asm
-push src 			; decrements ESP by TYPE src (2 or 4) and writes src to stack[ESP] ; src can be r/m16, r/m32, or imm32
-pop dest 			; reads value at stack[ESP] into dest and increments ESP by TYPE dest ; dest can be r/m16 or r/m32
-pushfd				; pushes the 32-bit EFLAGS register onto the stack and decrements ESP by 4
-popfd				; pops 4 bytes from the stack into EFLAGS register and increments ESP by 4
-pushf 				; pushes the lower 16-bit FLAGS register onto the stack and decrements ESP by 2
-popf 				; pops 2 bytes from the stack into FLAGS register and increments ESP by 2
-
-pushad				; decrements ESP by 32 and pushes 32-bit general-purpose registers in order:
-					; EAX, ECX, EDX, EBX, ESP, EBP, ESI, EDI
-popad 				; pops 32 bytes from stack into 32-bit general-purpose registers in reverse order
-pusha 				; pushes 16-bit general-purpose registers (AX, CX, DX, BX, SP, BP, SI, DI)
-popa 				; pops 16-bit general-purpose registers in reverse order
-
-enter bytes, level 	; creates stack frame for a called procedure:
-					; pushes EBP, sets EBP = ESP, and reserves 'bytes' for local variables
-leave 				; terminates stack frame for a procedure (equivalent to: mov esp, ebp followed by pop ebp)
-```
 
 ## Flags Control
 
@@ -127,6 +99,7 @@ stc 				; set carry flag (CF = 1)
 clc					; clear carry flag (CF = 0)
 std 				; set direction flag (DF = 1 -> string ops decrement ESI/EDI)
 cld					; clear direction flag (DF = 0 -> string ops increment ESI/EDI)
+cmc         		; CF = NOT CF - toggles the carry flag (takes no operands)
 ```
 
 ## Boolean & Bit Manipulation Instructions
