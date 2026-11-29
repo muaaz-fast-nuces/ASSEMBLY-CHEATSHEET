@@ -138,31 +138,3 @@ myProc ENDP
 ; └─────────────────┴──────────────────────────────────┴────────────────────────────────────┘
 ```
 
-## Calling Conventions & Nuanced Rules
-
-```asm
-; 1. Calling Conventions (Who cleans the stack?)
-;    STDCALL (Windows / Irvine32 default) => Callee cleans stack using 'ret n'
-;    C / CDECL (C/C++ standard)          => Caller cleans stack after CALL using 'add esp, n' (callee uses 'ret')
-
-; 2. Mixing USES with Manual Stack Frames
-;    If you write 'myProc PROC USES ebx' AND manually write 'push ebp / mov ebp, esp',
-;    MASM pushes EBX BEFORE EBP—shifting all parameter offsets up by 4 bytes ([ebp + 12] instead of [ebp + 8]).
-;    Rule: Never mix USES with manual 'push ebp'. Either use Method 3 or push registers AFTER 'mov ebp, esp'.
-
-; 3. Return Value Registers
-;    8-bit return value  => AL
-;    16-bit return value => AX
-;    32-bit return value => EAX
-;    64-bit return value => EDX:EAX
-;    Rule: Never include EAX in 'USES' if your procedure returns a result in EAX (POP EAX will overwrite it).
-
-; 4. LOCAL Variables Nuances
-;    - Uninitialized: LOCAL only decrements ESP; it does NOT zero memory (contains stack garbage until written).
-;    - Addressing: OFFSET cannot be used on LOCAL variables (they live on the stack, not in .data).
-;      Always use 'lea eax, localVar' to get the address of a local variable.
-
-; 5. Stack Balance Invariant
-;    Every PUSH inside a procedure MUST have a matching POP before RET (or 'mov esp, ebp' cleanup).
-;    If ESP does not point back to the Return Address when RET executes, RET pops garbage into EIP and crashes.
-```
